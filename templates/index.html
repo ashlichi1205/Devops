@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="30"><title>UptimeWatch · Reliability</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header><a class="brand" href="/">◷ <b>uptime<span>watch</span></b></a><div class="header-right"><span class="pulse"></span> MONITORING ACTIVE <span class="divider"></span> <a href="/api/monitors">API ↗</a></div></header>
+<main>
+  <section class="hero"><div><p class="kicker">RELIABILITY / OVERVIEW</p><h1>Know when it goes down.</h1><p class="subtitle">A live view of your website availability and response time.</p></div><div class="updated">CHECKS RUN AUTOMATICALLY<br>EVERY 1–30 MINUTES</div></section>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <section class="metrics"><article><span>MONITORED SITES</span><strong>{{ monitors|length }}<small> / 20</small></strong></article><article><span>OPERATIONAL</span><strong class="good">{{ up_count }}</strong></article><article><span>DOWN</span><strong class="bad">{{ down_count }}</strong></article><article><span>CHECK WINDOW</span><strong>24<small> HOURS</small></strong></article></section>
+  <div class="layout">
+    <section class="box add"><div class="box-title"><div><p class="kicker">GET STARTED</p><h2>Add a monitor</h2></div><span class="icon">＋</span></div>
+      <form method="post" action="/monitors"><label>DISPLAY NAME<input name="name" maxlength="80" required placeholder="Main website"></label><label>HTTPS URL<input name="url" type="url" required placeholder="https://example.com"></label><label>CHECK FREQUENCY<select name="interval"><option value="60">Every minute</option><option value="300" selected>Every 5 minutes</option><option value="600">Every 10 minutes</option><option value="1800">Every 30 minutes</option></select></label><button class="button" type="submit">Add website <b>→</b></button></form>
+      <p class="hint">Checks make one lightweight HTTPS request. Only public hosts on port 443 are accepted.</p>
+    </section>
+    <section class="box sites"><div class="box-title"><div><p class="kicker">YOUR SERVICES</p><h2>Website monitors</h2></div><span class="tag">{{ monitors|length }} TOTAL</span></div>
+      {% if monitors %}<div class="table-head"><span>SERVICE</span><span>STATUS</span><span>UPTIME · 24H</span><span>LATENCY</span><span>LAST CHECK</span><span></span></div><div class="monitor-list">
+      {% for m in monitors %}<article class="monitor-row"><div class="service"><span class="state-dot {{ m.last_state|lower }}"></span><div><strong>{{ m.name }}</strong><a href="{{ m.url }}" target="_blank" rel="noopener noreferrer">{{ m.url }}</a></div></div><div><span class="state {{ m.last_state|lower }}">{{ m.last_state }}</span>{% if m.last_code %}<small class="code">HTTP {{ m.last_code }}</small>{% endif %}</div><div class="uptime">{% if uptime.get(m.id) is not none %}{{ uptime.get(m.id) }}%{% else %}<span class="muted">Collecting</span>{% endif %}</div><div class="latency">{% if m.last_latency_ms is not none %}{{ m.last_latency_ms }} <small>ms</small>{% else %}—{% endif %}</div><div class="last">{% if m.last_checked_at %}{{ m.last_checked_at.strftime('%H:%M:%S') }} UTC{% else %}Waiting{% endif %}</div><div class="actions"><form method="post" action="/monitors/{{ m.id }}/toggle"><button title="Pause or resume">{% if m.enabled %}Ⅱ{% else %}▶{% endif %}</button></form><form method="post" action="/monitors/{{ m.id }}/delete" onsubmit="return confirm('Remove this monitor and its history?')"><button class="remove" title="Remove monitor">×</button></form></div></article>{% endfor %}</div>
+      {% else %}<div class="empty"><div>◷</div><h3>Your status page starts here</h3><p>Add a public HTTPS website to begin collecting checks.</p></div>{% endif %}
+      <div class="footnote"><span><i class="state-dot up"></i> Healthy</span><span><i class="state-dot down"></i> Unavailable</span><span>Worker checks due monitors every 10 seconds</span></div>
+    </section>
+  </div>
+  <footer><span>UPTIMEWATCH · WEBSITE RELIABILITY MONITORING</span><span><i class="pulse"></i> SERVICE <a href="/health">HEALTHY</a> · <a href="/health">/health</a></span></footer>
+</main></body></html>
